@@ -88,9 +88,12 @@ const nextConfig: NextConfig = {
     ];
   },
   images: {
-    // Each resized copy is kept 31 days, so Vercel does not resize the same photo again
-    // (each resize counts against the plan's monthly image allowance).
-    minimumCacheTTL: 2678400,
+    // No Vercel Image Optimization: the Hobby plan's 5,000 transformations a
+    // month are shared by every project on the account, and once they run out
+    // uncached images stop loading. Every image is served as its own file, so
+    // uploads are shrunk before they are stored. See src/lib/image-loader.ts.
+    loader: 'custom',
+    loaderFile: './src/lib/image-loader.ts',
     // Allow Supabase storage hosts for next/image. Replace `your-project` with
     // the actual project ref once the env is set.
     remotePatterns: [

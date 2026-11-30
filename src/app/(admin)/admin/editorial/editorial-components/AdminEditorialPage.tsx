@@ -32,8 +32,19 @@ import {
   type PublishMode,
 } from '@/modules/admin/editorial-actions';
 import { Button } from '@/components/ui';
+import { shrinkImage } from '@/lib/shrink-image';
 
 const ALL_CATEGORIES = 'All Categories';
+
+/**
+ * The cover, shrunk here in the browser before it goes to the server action.
+ * The server has no canvas to do it with, the site serves covers as the stored
+ * file (src/lib/image-loader.ts), and a server action refuses a request body
+ * over 1MB, which a phone photo clears on its own.
+ */
+function coverFile(file: File | null): Promise<File | null> {
+  return file ? shrinkImage(file) : Promise.resolve(null);
+}
 
 /** The edit modal speaks in statuses; the actions speak in publish modes. */
 function modeFor(status: Article['status']): PublishMode {
@@ -90,7 +101,7 @@ export function AdminEditorialPage({
         content: values.content,
         featured: values.markAsFeatured,
         publishAt: values.publishAt,
-        image: values.featuredImage,
+        image: await coverFile(values.featuredImage),
       },
       mode,
     );
@@ -111,7 +122,7 @@ export function AdminEditorialPage({
           content: values.content,
           featured: values.markAsFeatured,
           publishAt: values.publishAt,
-          image: values.featuredImage,
+          image: await coverFile(values.featuredImage),
         },
         modeFor(values.status),
       );

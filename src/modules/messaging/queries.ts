@@ -9,6 +9,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/types/database.types';
 import { unwrap, unwrapList, unwrapMaybe, toRange, type PageParams } from '@/lib/query/helpers';
 import type { Conversation, Message, Notification, UnreadCounts } from './types';
+import { shrinkImage } from '@/lib/shrink-image';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- see lib/query/helpers.ts */
 type Row = any;
@@ -401,12 +402,17 @@ export async function uploadAttachment(
   mimeType: string;
   sizeBytes: number;
 }> {
-  const safeName = input.file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(-80);
+  // A photo is shown in the thread as the stored file (no Vercel resizing, see
+  // src/lib/image-loader.ts), so it is shrunk first. 2048px rather than the
+  // usual 1600: people send photos of receipts and notices, and the text has to
+  // stay readable when opened full screen. Anything else goes up untouched.
+  const file = await shrinkImage(input.file, { maxSide: 2048 });
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(-80);
   const token = crypto.randomUUID().slice(0, 8);
   const path = `${input.userId}/${input.conversationId}/${token}-${safeName}`;
 
-  const { error } = await db.storage.from(ATTACHMENT_BUCKET).upload(path, input.file, {
-    contentType: input.file.type || 'application/octet-stream',
+  const { error } = await db.storage.from(ATTACHMENT_BUCKET).upload(path, file, {
+    contentType: file.type || 'application/octet-stream',
     // Never overwrite: the random prefix makes collisions vanishingly unlikely,
     // and an unexpected collision should fail loudly rather than destroy a file.
     upsert: false,
@@ -415,9 +421,9 @@ export async function uploadAttachment(
 
   return {
     storagePath: path,
-    fileName: input.file.name,
-    mimeType: input.file.type || 'application/octet-stream',
-    sizeBytes: input.file.size,
+    fileName: file.name,
+    mimeType: file.type || 'application/octet-stream',
+    sizeBytes: file.size,
   };
 }
 

@@ -14,7 +14,7 @@ import { formatNaira } from '@/lib/utils';
 import { cn } from '@/lib/utils';
 
 import partyImg1 from '@/assets/images/party.jpeg';
-import partyImg2 from '@/assets/images/partyImage.jpg';
+import partyImg2 from '@/assets/images/partyImage.webp';
 import jollof1 from '@/assets/images/Food-Pics/Jollof/JollofOne.webp';
 import jollof2 from '@/assets/images/Food-Pics/Jollof/JollofThree.webp';
 import jollof3 from '@/assets/images/Food-Pics/Jollof/JollofFive.webp';

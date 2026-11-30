@@ -54,3 +54,7 @@ dev-server.log
 
 # Staff bootstrap notes   kept out of the repo at the team's request.
 docs/ADMIN_ACCESS.md
+
+# Link backups written by scripts/shrink-stored-images.mjs --write: they name
+# users' storage folders, and they are only needed to undo that one run.
+/backups/

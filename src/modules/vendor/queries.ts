@@ -13,6 +13,7 @@ import { resolvePrimaryStorefrontId } from '@/modules/storefronts/queries';
 import type { Database } from '@/types/database.types';
 import { unwrap, unwrapList, unwrapMaybe, toRange, type PageParams } from '@/lib/query/helpers';
 import type { FoodOrder, OrderStatus } from '@/modules/food/types';
+import { shrinkImage } from '@/lib/shrink-image';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- see lib/query/helpers.ts */
 type Row = any;
@@ -496,19 +497,24 @@ export async function uploadVendorImage(
   if (!ACCEPTED_IMAGE_TYPES.includes(input.file.type)) {
     throw new Error('Please choose a JPEG, PNG, WebP or AVIF image.');
   }
-  if (input.file.size > MAX_IMAGE_BYTES) {
+
+  // SHRINK FIRST, THEN JUDGE THE SIZE, for the same reason as hostel photos
+  // (see uploadListingMedia): a 6MB phone photo is fine once it is 1600px, and
+  // the site serves this file as-is to every visitor (src/lib/image-loader.ts).
+  const file = await shrinkImage(input.file);
+  if (file.size > MAX_IMAGE_BYTES) {
     throw new Error('That image is over 5MB. Please choose a smaller one.');
   }
 
-  const safeName = input.file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(-60);
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(-60);
   const token = crypto.randomUUID().slice(0, 8);
   // The folder is cosmetic   the POLICY authorizes on the first segment, the
   // uploader's uuid   but it keeps a vendor's own storage browsable when
   // somebody has to go looking for the photo behind a support ticket.
   const path = `${input.userId}/${input.folder ?? 'listings'}/${token}-${safeName}`;
 
-  const { error } = await db.storage.from(MEDIA_BUCKET).upload(path, input.file, {
-    contentType: input.file.type,
+  const { error } = await db.storage.from(MEDIA_BUCKET).upload(path, file, {
+    contentType: file.type,
     // The random prefix makes collisions vanishingly unlikely; an unexpected one
     // should fail rather than silently replace someone's photo.
     upsert: false,

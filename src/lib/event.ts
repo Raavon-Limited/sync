@@ -1,19 +1,19 @@
 import { StaticImageData } from "next/image"
 
-import OpenMicImage from "@/assets/images/OpenMic.jpg"
-import techMeetUpImage from "@/assets/images/techmeet.jpg"
-import soccer from "@/assets/images/soccer.jpg"
-import BookClubImage from "@/assets/images/bookclub.jpg"
-import sundayBrunchImage from "@/assets/images/sundaybrunch.jpg"
-import comedyImage from "@/assets/images/comedy.jpg"
+import OpenMicImage from "@/assets/images/OpenMic.webp"
+import techMeetUpImage from "@/assets/images/techmeet.webp"
+import soccer from "@/assets/images/soccer.webp"
+import BookClubImage from "@/assets/images/bookclub.webp"
+import sundayBrunchImage from "@/assets/images/sundaybrunch.webp"
+import comedyImage from "@/assets/images/comedy.webp"
 import hackathon from "@/assets/images/hackathon.jpg"
 import partyImage from "@/assets/images/party.jpeg"
 import taylorSwiftImage from "@/assets/images/taylor-swift.jpg"
 import kendrickImage from "@/assets/images/kendrick.jpg"
 import lilYatchyImage from "@/assets/images/lil-yatchy.jpg"
 import BirthdayImage from '@/assets/images/birthday.jpg'
-import ShineImage from '@/assets/images/shine.jpg'
-import partyEvent from '@/assets/images/partyImage.jpg'
+import ShineImage from '@/assets/images/shine.webp'
+import partyEvent from '@/assets/images/partyImage.webp'
 
 export interface Ticket {
     id: string
